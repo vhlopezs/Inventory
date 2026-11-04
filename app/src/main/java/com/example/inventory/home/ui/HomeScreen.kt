@@ -1,26 +1,36 @@
 package com.example.inventory.home.ui
 
 import android.util.Log
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Color.Companion
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.inventory.core.composables.InventoryOutlinedTextField
 import com.example.inventory.home.domain.model.ProductCategory
@@ -35,16 +45,7 @@ fun HomeScreen(
     navigateToDetailScreen: (Int) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val supabase by viewModel.uiEven.collectAsStateWithLifecycle(initialValue = HomeContent.Idle)
 
-    LaunchedEffect(supabase) {
-        when(val content = supabase) {
-            HomeContent.Empty -> Log.d("AppLog", "Empty")
-            is HomeContent.Error -> Log.d("AppLog", "Error: ${content.msg}")
-            HomeContent.Idle -> Log.d("AppLog", "Idle")
-            is HomeContent.Products -> Log.d("AppLog", "${content.products}")
-        }
-    }
 
     Scaffold(
         floatingActionButton = {
@@ -52,17 +53,19 @@ fun HomeScreen(
                 onClick = navigateToCreateScreen,
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.background
-            ) { }
+            ) {
+                Icon(imageVector = Icons.Default.Add, contentDescription = "+")
+            }
         }
     ) { paddingValues ->
         Box(
             modifier = Modifier
                 .padding(paddingValues)
                 .fillMaxSize()
+                .padding(10.dp)
         ) {
             HomeScreenContent(
                 uiState = uiState,
-                supabase = supabase,
                 onQueryChanged = viewModel::onQueryChanged,
                 onCategoryChanged = viewModel::onCategoryChanged,
                 onProductSelected = navigateToDetailScreen
@@ -78,7 +81,6 @@ fun HomeScreenContent(
     onQueryChanged: (String) -> Unit,
     onCategoryChanged: (String) -> Unit,
     onProductSelected: (Int) -> Unit,
-    supabase: HomeContent
 ) {
     LazyColumn(
         modifier = modifier,
@@ -89,11 +91,15 @@ fun HomeScreenContent(
 
         item {
             IndicatorContent(
+                modifier = Modifier.fillMaxWidth(),
                 totalStock = uiState.totalStock,
                 availableStock = uiState.availableStock,
                 minimumStock = uiState.minimumStock
             )
+
         }
+
+
 
         item {
             SearchContent(
@@ -127,7 +133,7 @@ fun HomeScreenContent(
                 item { Text(text = "No se han encontrado productos") }
             }
 
-            is HomeContent.Error -> {}
+            is HomeContent.Error -> Log.d("HomeScreen-LOG", "Error: ${supabase.msg}")
             else -> Unit
 
         }
@@ -146,10 +152,13 @@ fun SearchContent(
         modifier = modifier
     ) {
         InventoryOutlinedTextField(
+            modifier = Modifier.fillMaxWidth(),
             value = query,
             onValueChanged = onQueryChanged,
             label = "Buscar"
         )
+
+        Spacer(modifier = Modifier.height(10.dp))
 
         InventoryHomeDropDownMenu(
             modifier = Modifier.fillMaxWidth(),
@@ -176,37 +185,53 @@ fun IndicatorContent(
     ) {
         StockIndicator(
             title = "Total",
-            value = totalStock
+            value = totalStock,
+            modifier = Modifier
+                .weight(1f),
+            colorText = Color.Blue
         )
 
         StockIndicator(
             title = "Disponible",
-            value = availableStock
+            value = availableStock,
+            modifier = Modifier
+                .weight(1f),
+            colorText = Color.Green
         )
 
         StockIndicator(
             title = "Stock bajo",
-            value = minimumStock
+            value = minimumStock,
+            modifier = Modifier
+                .weight(1f),
+            colorText = Color.Red
         )
     }
 }
 
 @Composable
 fun StockIndicator(
+    modifier: Modifier = Modifier,
     title: String,
     value: Int,
-    modifier: Modifier = Modifier
+    colorText: Color = Color.Unspecified,
 ) {
     Box(
-        modifier = modifier,
+        modifier = modifier
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                shape = MaterialTheme.shapes.medium
+            )
+            .height(80.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(title)
-            Text(value.toString())
+            Text(title, color = colorText, fontSize = 12.sp)
+            Text(value.toString(), color = colorText, fontSize = 20.sp)
         }
     }
 }

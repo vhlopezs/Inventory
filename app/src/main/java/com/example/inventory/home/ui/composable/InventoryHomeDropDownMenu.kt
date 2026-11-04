@@ -5,6 +5,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -19,10 +20,10 @@ import com.example.inventory.home.domain.model.ProductCategory
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InventoryHomeDropDownMenu(
+    modifier: Modifier = Modifier,
     selectedCategory: ProductCategory?,
     onCategorySelected: (String) -> Unit,
-    label: String = "Categoria",
-    modifier: Modifier = Modifier
+    label: String = "Categoria"
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -41,6 +42,7 @@ fun InventoryHomeDropDownMenu(
             placeholder = { Text(text = label) },
             readOnly = true,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            shape = MaterialTheme.shapes.medium
         )
 
         ExposedDropdownMenu(

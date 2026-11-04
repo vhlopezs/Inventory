@@ -12,17 +12,17 @@ import com.example.inventory.R
 
 @Composable
 fun InventoryAsyncImage(
+    modifier: Modifier = Modifier,
     data: Any?,
     contentDescription: String? = null,
-    contentScale: ContentScale = ContentScale.Fit,
-    modifier: Modifier = Modifier
+    contentScale: ContentScale = ContentScale.Fit
 ) {
     AsyncImage(
         model = ImageRequest
             .Builder(LocalContext.current)
             .data(data)
             .crossfade(true)
-            .error(R.drawable.ic_launcher_background)
+            .error(R.drawable.without_picture)
             .build(),
         contentDescription = contentDescription,
         contentScale = contentScale,

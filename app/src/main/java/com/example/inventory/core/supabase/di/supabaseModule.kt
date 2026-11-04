@@ -11,7 +11,7 @@ import org.koin.dsl.module
 val supabaseModule = module {
     single {
         createSupabaseClient(
-            supabaseKey = "sb_secret_b5VkkHSBNRMTGfNAXUNtuw_FYW_seQt",
+            supabaseKey = "sb_publishable_0Br922547JpLAnjYncS3eQ_HCMzzg0S",
             supabaseUrl = "https://mjehhkiydgvuijcoqsae.supabase.co"
         ) {
             install(Storage)

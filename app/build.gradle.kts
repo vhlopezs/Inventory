@@ -76,6 +76,8 @@ dependencies {
     implementation("io.ktor:ktor-client-okhttp:3.4.1")
     implementation("io.github.jan-tennert.supabase:realtime-kt")
 
+    // icons extended
+    implementation("androidx.compose.material:material-icons-extended")
 
     //testing
     testImplementation(libs.junit)

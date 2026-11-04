@@ -50,48 +50,8 @@ class HomeViewModel(
 
     private var allProducts: List<Product> = emptyList()
 
-    private val _uiEvent = MutableSharedFlow<HomeContent>()
-    val uiEven = _uiEvent.asSharedFlow()
-
-    private val reload = MutableStateFlow(0)
-//    val supabaseContent: StateFlow<HomeContent> = reload
-//        .flatMapLatest {
-//            flow {
-//                val products = getProductsUseCase()
-//                products
-//                    .onSuccess { data ->
-//                        if (!data.isEmpty()) {
-//                            emit(HomeContent.Products(products = data))
-//                        } else {
-//                            emit(HomeContent.Empty)
-//                        }
-//                    }
-//                    .onFailure { }
-//            }
-//                .catch { e ->
-//                    emit(HomeContent.Error(e.message ?: "Unknown Error"))
-//                }
-//        }
-//        .stateIn(
-//            viewModelScope,
-//            SharingStarted.WhileSubscribed(5_000),
-//            initialValue = HomeContent.Idle
-//        )
 
     init {
-//        viewModelScope.launch {
-//            getProductsUseCase()
-//                .onSuccess { data ->
-//                    if (!data.isEmpty()) {
-//                        _uiEvent.emit(HomeContent.Products(products = data))
-//                    } else {
-//                        _uiEvent.emit(HomeContent.Empty)
-//                    }
-//                }
-//                .onFailure { e ->
-//                    _uiEvent.emit(HomeContent.Error(e.message ?: "Unknown Error"))
-//                }
-//        }
         observeProducts()
     }
 
