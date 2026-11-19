@@ -62,7 +62,7 @@ fun HomeScreen(
             modifier = Modifier
                 .padding(paddingValues)
                 .fillMaxSize()
-                .padding(10.dp)
+                .padding(8.dp)
         ) {
             HomeScreenContent(
                 uiState = uiState,
@@ -223,15 +223,15 @@ fun StockIndicator(
                 color = MaterialTheme.colorScheme.secondaryContainer,
                 shape = MaterialTheme.shapes.medium
             )
-            .height(80.dp),
+            .height(100.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(title, color = colorText, fontSize = 12.sp)
-            Text(value.toString(), color = colorText, fontSize = 20.sp)
+            Text(title, color = colorText, fontSize = 14.sp)
+            Text(value.toString(), color = colorText, fontSize = 22.sp)
         }
     }
 }

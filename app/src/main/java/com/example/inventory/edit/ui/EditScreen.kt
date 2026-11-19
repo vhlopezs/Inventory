@@ -8,11 +8,23 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Camera
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -25,8 +37,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.inventory.core.composables.InventoryAsyncImage
 import com.example.inventory.core.composables.InventoryButton
@@ -93,7 +108,12 @@ fun EditScreen(
             TopAppBar(
                 title = { Text("EDITAR") },
                 navigationIcon = {
-                    IconButton(onClick = navigateToDetail) { }
+                    IconButton(onClick = navigateToDetail) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = null
+                        )
+                    }
                 }
             )
         }
@@ -102,6 +122,7 @@ fun EditScreen(
             modifier = Modifier
                 .padding(paddingValues)
                 .fillMaxSize()
+                .padding(10.dp)
         ) {
             EditScreenContent(
                 name = uiState.name,
@@ -186,17 +207,17 @@ fun EditScreenContent(
 
     ) {
     Column(
-        modifier = modifier,
+        modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    )
-    {
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
         InventoryOutlinedTextField(
             value = name,
             onValueChanged = onNameChanged,
             label = "Nombre",
             isError = isNameError,
-            supportingText = supportingNameText
+            supportingText = supportingNameText,
+            modifier = Modifier.fillMaxWidth()
         )
 
         InventoryDropDownMenu(
@@ -213,7 +234,8 @@ fun EditScreenContent(
             onValueChanged = onDescriptionChanged,
             label = "Descripcion",
             isError = isDescriptionError,
-            supportingText = supportingDescriptionText
+            supportingText = supportingDescriptionText,
+            modifier = Modifier.fillMaxWidth()
         )
 
         InventoryOutlinedTextField(
@@ -221,15 +243,66 @@ fun EditScreenContent(
             onValueChanged = onAmountChanged,
             label = "Precio",
             isError = isAmountError,
-            supportingText = supportingAmountText
+            supportingText = supportingAmountText,
+            modifier = Modifier.fillMaxWidth()
         )
 
+        StockRow(
+            stock = stock,
+            isStockError = isStockError,
+            isMinimumStockError = isMinimumStockError,
+            supportingStockText = supportingStockText,
+            minimumStock = minimumStock,
+            onMinimumStockChanged = onMinimumStockChanged,
+            onStockChanged = onStockChanged,
+            supportingMinimumStockText = supportingMinimumStockText,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(Modifier.height(10.dp))
+        ImageSection(
+            imageUri = imageUri,
+            remoteImage = remoteImage,
+            onGalleryClicked = onGalleryClicked,
+            onCameraClicked = onCameraClicked
+        )
+
+        Spacer(Modifier.height(10.dp))
+        InventoryButton(
+            value = "Editar",
+            onClick = onEditClicked,
+            imageVector = Icons.Default.Edit,
+            modifier = Modifier.fillMaxWidth(),
+            colors = IconButtonDefaults.iconButtonColors(MaterialTheme.colorScheme.primaryContainer)
+        )
+
+
+    }
+}
+
+@Composable
+fun StockRow(
+    stock: String,
+    isStockError: Boolean,
+    supportingStockText: String?,
+    onStockChanged: (String) -> Unit,
+    minimumStock: String,
+    isMinimumStockError: Boolean,
+    supportingMinimumStockText: String?,
+    onMinimumStockChanged: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
         InventoryOutlinedTextField(
             value = stock,
             onValueChanged = onStockChanged,
             label = "Stock",
             isError = isStockError,
-            supportingText = supportingStockText
+            supportingText = supportingStockText,
+            modifier = Modifier.weight(1f)
         )
 
         InventoryOutlinedTextField(
@@ -237,37 +310,78 @@ fun EditScreenContent(
             onValueChanged = onMinimumStockChanged,
             label = "MinimumStock",
             isError = isMinimumStockError,
-            supportingText = supportingMinimumStockText
-        )
-
-        InventoryButton(
-            value = "Editar",
-            onEditClicked
-        )
-
-        ImageContentSelector(
-            onCameraClicked = onCameraClicked,
-            onGalleryClicked = onGalleryClicked
-        )
-
-        InventoryAsyncImage(
-            data = imageUri ?: remoteImage
+            supportingText = supportingMinimumStockText,
+            modifier = Modifier.weight(1f)
         )
     }
 }
 
 @Composable
+fun ImageSection(
+    modifier: Modifier = Modifier,
+    imageUri: Uri?,
+    remoteImage: String,
+    onCameraClicked: () -> Unit,
+    onGalleryClicked: () -> Unit,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            text = "Seleccione una imagen", fontWeight = FontWeight.Bold, fontSize = 20.sp
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            InventoryAsyncImage(
+                data = imageUri ?: remoteImage,
+                modifier = Modifier
+                    .size(200.dp)
+                    .weight(1f)
+                    .clip(shape = MaterialTheme.shapes.medium)
+            )
+
+            ImageContentSelector(
+                onCameraClicked = onCameraClicked,
+                onGalleryClicked = onGalleryClicked,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+
+}
+
+@Composable
 fun ImageContentSelector(
+    modifier: Modifier = Modifier,
     onCameraClicked: () -> Unit,
     onGalleryClicked: () -> Unit
 ) {
-    InventoryButton(
-        value = "Camera",
-        onClick = onCameraClicked
-    )
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(15.dp)
+    ) {
+        InventoryButton(
+            value = "Camera",
+            onClick = onCameraClicked,
+            imageVector = Icons.Default.Camera,
+            modifier = Modifier
+                .fillMaxWidth(),
+            colors = IconButtonDefaults.iconButtonColors(MaterialTheme.colorScheme.primaryContainer)
+        )
 
-    InventoryButton(
-        "Galeria",
-        onGalleryClicked
-    )
+        InventoryButton(
+            value = "Galeria",
+            onClick = onGalleryClicked,
+            imageVector = Icons.Default.Image,
+            modifier = Modifier
+                .fillMaxWidth(),
+            colors = IconButtonDefaults.iconButtonColors(MaterialTheme.colorScheme.primaryContainer)
+        )
+    }
+
 }

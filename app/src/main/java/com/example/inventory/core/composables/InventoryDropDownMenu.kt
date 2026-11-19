@@ -5,6 +5,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -21,12 +22,12 @@ import org.w3c.dom.Text
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InventoryDropDownMenu(
+    modifier: Modifier = Modifier,
     selectedCategory: ProductCategory?,
     onCategorySelected: (String) -> Unit,
     label: String = "Categoria",
     isCategoryError: Boolean,
-    supportingCategoryText: String?,
-    modifier: Modifier = Modifier
+    supportingCategoryText: String?
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -46,7 +47,8 @@ fun InventoryDropDownMenu(
             readOnly = true,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             isError = isCategoryError,
-            supportingText = supportingCategoryText?.let { { Text(text = it) } }
+            supportingText = supportingCategoryText?.let { { Text(text = it) } },
+            shape = MaterialTheme.shapes.medium
         )
 
         ExposedDropdownMenu(

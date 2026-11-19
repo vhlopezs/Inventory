@@ -18,9 +18,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Camera
+import androidx.compose.material.icons.filled.ImageSearch
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
@@ -34,11 +40,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.motionEventSpy
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.inventory.core.composables.InventoryAsyncImage
 import com.example.inventory.core.composables.InventoryButton
@@ -282,11 +290,19 @@ fun CreateScreenContent(
                 imageUri = imageUri,
             )
 
-            InventoryButton(
-                value = "Guardar",
+            Button(
                 onClick = onSaveClicked,
-                modifier = Modifier.fillMaxWidth()
-            )
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(60.dp),
+                colors = ButtonDefaults.buttonColors(MaterialTheme.colorScheme.primaryContainer)
+            ) {
+                Text(
+                    text = "GUARDAR",
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.surfaceVariant
+                )
+            }
         }
 
 
@@ -308,6 +324,7 @@ fun ImageContentSelector(
         Text(
             text = "Imagen del producto",
             fontWeight = FontWeight.Bold,
+            fontSize = 20.sp,
             modifier = Modifier.align(Alignment.Start)
         )
 
@@ -319,13 +336,17 @@ fun ImageContentSelector(
             InventoryButton(
                 value = "Camera",
                 onClick = onCameraClicked,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                imageVector = Icons.Default.Camera,
+                colors = IconButtonDefaults.iconButtonColors(MaterialTheme.colorScheme.primaryContainer)
             )
 
             InventoryButton(
-                "Galeria",
-                onGalleryClicked,
-                modifier = Modifier.weight(1f)
+                value = "Galeria",
+                onClick = onGalleryClicked,
+                modifier = Modifier.weight(1f),
+                imageVector = Icons.Default.ImageSearch,
+                colors = IconButtonDefaults.iconButtonColors(MaterialTheme.colorScheme.primaryContainer)
             )
         }
 
@@ -337,7 +358,8 @@ fun ImageContentSelector(
         ) {
             InventoryAsyncImage(
                 data = imageUri,
-                contentScale = ContentScale.Crop
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.clip(shape = MaterialTheme.shapes.medium)
             )
         }
 
