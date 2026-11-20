@@ -1,3 +1,4 @@
+
 package com.example.inventory.create.ui
 
 import android.net.Uri
@@ -5,7 +6,6 @@ import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,13 +15,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Camera
 import androidx.compose.material.icons.filled.ImageSearch
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -41,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.pointer.motionEventSpy
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -64,23 +62,29 @@ fun CreateScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
     var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
+
     val snackbarHostState = remember { SnackbarHostState() }
 
-    //camara
+    // Camara
     val cameraLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.TakePicture()
     ) { success ->
         if (success) {
-            pendingCameraUri?.let { viewModel.onImageSelected(it) }
+            pendingCameraUri?.let {
+                viewModel.onImageSelected(it)
+            }
         }
     }
 
-    //galeria
+    // Galeria
     val galleryLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.PickVisualMedia()
     ) { uri ->
-        uri?.let { image -> viewModel.onImageSelected(image) }
+        uri?.let { image ->
+            viewModel.onImageSelected(image)
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -92,12 +96,15 @@ fun CreateScreen(
     LaunchedEffect(uiState.content) {
         when (val content = uiState.content) {
             is CreateContent.Success -> navigateToHome()
+
             is CreateContent.Error -> {
-                Log.e("Inventory-LOG", "CreateScreen: Error: ${content.msg}")
+                Log.e(
+                    "Inventory-LOG",
+                    "CreateScreen: Error: ${content.msg}"
+                )
             }
 
             else -> Unit
-
         }
     }
 
@@ -116,6 +123,7 @@ fun CreateScreen(
             )
         }
     ) { paddingValues ->
+
         Box(
             modifier = Modifier
                 .padding(paddingValues)
@@ -127,34 +135,48 @@ fun CreateScreen(
                 onNameChanged = viewModel::onNameChanged,
                 isNameError = uiState.nameError != null,
                 supportingNameText = uiState.nameError,
-                category = ProductCategory.entries.find { it.label == uiState.category },
+
+                category = ProductCategory.entries.find {
+                    it.label == uiState.category
+                },
                 onCategoryChanged = viewModel::onCategoryChanged,
                 isCategoryError = uiState.categoryError != null,
                 supportingCategoryText = uiState.categoryError,
+
                 description = uiState.description,
                 onDescriptionChanged = viewModel::onDescriptionChanged,
                 isDescriptionError = uiState.descriptionError != null,
                 supportingDescriptionText = uiState.descriptionError,
+
                 amount = uiState.amount,
                 onAmountChanged = viewModel::onAmountChanged,
                 isAmountError = uiState.amountError != null,
                 supportingAmountText = uiState.amountError,
+
                 stock = uiState.stock,
                 onStockChanged = viewModel::onStockChanged,
                 isStockError = uiState.stockError != null,
                 supportingStockText = uiState.stockError,
+
                 minimumStock = uiState.minimumStock,
                 onMinimumStockChanged = viewModel::onMinimumStockChanged,
                 isMinimumStockError = uiState.minimumStockError != null,
                 supportingMinimumStockText = uiState.minimumStockError,
+
                 imageUri = uiState.localUri,
                 onSaveClicked = viewModel::onSaveProduct,
+
                 onCameraClicked = {
                     val uri = context.createImageCaptureUri()
                     pendingCameraUri = uri
                     cameraLauncher.launch(uri)
-                    Log.d("CreateScreen-LOG", "Image URI: ${uiState.localUri}")
+
+                    Log.d(
+                        "CreateScreen-LOG",
+                        "Image URI: ${uiState.localUri}"
+                    )
                 },
+
                 onGalleryClicked = {
                     galleryLauncher.launch(
                         PickVisualMediaRequest(
@@ -162,8 +184,9 @@ fun CreateScreen(
                         )
                     )
                 },
+
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .fillMaxSize()
                     .padding(16.dp)
             )
         }
@@ -176,126 +199,136 @@ fun CreateScreenContent(
     isNameError: Boolean,
     supportingNameText: String?,
     onNameChanged: (String) -> Unit,
+
     category: ProductCategory?,
     isCategoryError: Boolean,
     supportingCategoryText: String?,
     onCategoryChanged: (String) -> Unit,
+
     description: String,
     isDescriptionError: Boolean,
     supportingDescriptionText: String?,
     onDescriptionChanged: (String) -> Unit,
+
     amount: String,
     isAmountError: Boolean,
     supportingAmountText: String?,
     onAmountChanged: (String) -> Unit,
+
     stock: String,
     isStockError: Boolean,
     supportingStockText: String?,
     onStockChanged: (String) -> Unit,
+
     minimumStock: String,
     isMinimumStockError: Boolean,
     supportingMinimumStockText: String?,
     onMinimumStockChanged: (String) -> Unit,
+
     imageUri: Uri,
     onCameraClicked: () -> Unit,
     onGalleryClicked: () -> Unit,
     onSaveClicked: () -> Unit,
+
     modifier: Modifier = Modifier
 ) {
-    Column(
+
+    LazyColumn(
         modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth(),
-        ) {
-            InventoryOutlinedTextField(
-                modifier = Modifier.fillMaxWidth(),
-                value = name,
-                onValueChanged = onNameChanged,
-                label = "Nombre",
-                isError = isNameError,
-                supportingText = supportingNameText
-            )
 
-            Spacer(Modifier.height(5.dp))
-            InventoryDropDownMenu(
-                modifier = Modifier.fillMaxWidth(),
-                selectedCategory = category,
-                onCategorySelected = onCategoryChanged,
-                label = "Selecciona una categoria",
-                isCategoryError = isCategoryError,
-                supportingCategoryText = supportingCategoryText
-            )
-
-            InventoryOutlinedTextField(
-                modifier = Modifier.fillMaxWidth(),
-                value = description,
-                onValueChanged = onDescriptionChanged,
-                label = "Descripcion",
-                isError = isDescriptionError,
-                supportingText = supportingDescriptionText
-            )
-
-            InventoryOutlinedTextField(
-                modifier = Modifier.fillMaxWidth(),
-                value = amount,
-                onValueChanged = onAmountChanged,
-                label = "Precio",
-                isError = isAmountError,
-                supportingText = supportingAmountText
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+        // Campos del formulario
+        item {
+            Column(
+                modifier = Modifier.fillMaxWidth()
             ) {
+
                 InventoryOutlinedTextField(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    value = stock,
-                    onValueChanged = onStockChanged,
-                    label = "Stock",
-                    isError = isStockError,
-                    supportingText = supportingStockText,
+                    modifier = Modifier.fillMaxWidth(),
+                    value = name,
+                    onValueChanged = onNameChanged,
+                    label = "Nombre",
+                    isError = isNameError,
+                    supportingText = supportingNameText
+                )
+
+                Spacer(Modifier.height(5.dp))
+
+                InventoryDropDownMenu(
+                    modifier = Modifier.fillMaxWidth(),
+                    selectedCategory = category,
+                    onCategorySelected = onCategoryChanged,
+                    label = "Selecciona una categoria",
+                    isCategoryError = isCategoryError,
+                    supportingCategoryText = supportingCategoryText
                 )
 
                 InventoryOutlinedTextField(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    value = minimumStock,
-                    onValueChanged = onMinimumStockChanged,
-                    label = "Stock minimo",
-                    isError = isMinimumStockError,
-                    supportingText = supportingMinimumStockText
+                    modifier = Modifier.fillMaxWidth(),
+                    value = description,
+                    onValueChanged = onDescriptionChanged,
+                    label = "Descripcion",
+                    isError = isDescriptionError,
+                    supportingText = supportingDescriptionText
                 )
+
+                InventoryOutlinedTextField(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = amount,
+                    onValueChanged = onAmountChanged,
+                    label = "Precio",
+                    isError = isAmountError,
+                    supportingText = supportingAmountText
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+
+                    InventoryOutlinedTextField(
+                        modifier = Modifier.weight(1f),
+                        value = stock,
+                        onValueChanged = onStockChanged,
+                        label = "Stock",
+                        isError = isStockError,
+                        supportingText = supportingStockText
+                    )
+
+                    InventoryOutlinedTextField(
+                        modifier = Modifier.weight(1f),
+                        value = minimumStock,
+                        onValueChanged = onMinimumStockChanged,
+                        label = "Stock minimo",
+                        isError = isMinimumStockError,
+                        supportingText = supportingMinimumStockText
+                    )
+                }
             }
-
         }
 
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
+        // Selector de imagen
+        item {
             ImageContentSelector(
                 onCameraClicked = onCameraClicked,
                 onGalleryClicked = onGalleryClicked,
                 imageUri = imageUri,
+                modifier = Modifier.fillMaxWidth()
             )
+        }
 
+        // Boton guardar
+        item {
             Button(
                 onClick = onSaveClicked,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(60.dp),
-                colors = ButtonDefaults.buttonColors(MaterialTheme.colorScheme.primaryContainer)
+                colors = ButtonDefaults.buttonColors(
+                    MaterialTheme.colorScheme.primary
+                )
             ) {
                 Text(
                     text = "GUARDAR",
@@ -304,8 +337,6 @@ fun CreateScreenContent(
                 )
             }
         }
-
-
     }
 }
 
@@ -321,6 +352,7 @@ fun ImageContentSelector(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
+
         Text(
             text = "Imagen del producto",
             fontWeight = FontWeight.Bold,
@@ -333,12 +365,15 @@ fun ImageContentSelector(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+
             InventoryButton(
                 value = "Camera",
                 onClick = onCameraClicked,
                 modifier = Modifier.weight(1f),
                 imageVector = Icons.Default.Camera,
-                colors = IconButtonDefaults.iconButtonColors(MaterialTheme.colorScheme.primaryContainer)
+                colors = IconButtonDefaults.iconButtonColors(
+                    MaterialTheme.colorScheme.primaryContainer
+                )
             )
 
             InventoryButton(
@@ -346,24 +381,25 @@ fun ImageContentSelector(
                 onClick = onGalleryClicked,
                 modifier = Modifier.weight(1f),
                 imageVector = Icons.Default.ImageSearch,
-                colors = IconButtonDefaults.iconButtonColors(MaterialTheme.colorScheme.primaryContainer)
+                colors = IconButtonDefaults.iconButtonColors(
+                    MaterialTheme.colorScheme.primaryContainer
+                )
             )
         }
 
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .size(150.dp),
+                .height(150.dp),
             contentAlignment = Alignment.Center
         ) {
             InventoryAsyncImage(
                 data = imageUri,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.clip(shape = MaterialTheme.shapes.medium)
+                modifier = Modifier.clip(
+                    shape = MaterialTheme.shapes.medium
+                )
             )
         }
-
     }
-
-
 }

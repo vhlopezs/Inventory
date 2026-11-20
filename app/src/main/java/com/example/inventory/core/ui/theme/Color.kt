@@ -1,4 +1,4 @@
-package com.example.inventory.ui.theme
+package com.example.inventory.core.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

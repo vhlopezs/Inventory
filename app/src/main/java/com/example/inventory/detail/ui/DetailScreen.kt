@@ -1,3 +1,4 @@
+
 package com.example.inventory.detail.ui
 
 import android.util.Log
@@ -11,16 +12,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -31,11 +31,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.Modifier.Companion
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.inventory.core.composables.InventoryAsyncImage
@@ -89,7 +87,10 @@ fun DetailScreen(
             DetailScreenContent(
                 uiState = uiState,
                 onEditClicked = navigateToEditScreen,
-                onDeleteClicked = { viewModel.onShowDialogChanged(true) }
+                onDeleteClicked = {
+                    viewModel.onShowDialogChanged(true)
+                },
+                modifier = Modifier.fillMaxSize()
             )
         }
     }
@@ -97,10 +98,14 @@ fun DetailScreen(
     if (uiState.showDialog) {
         InventoryDialog(
             onConfirm = {
-                viewModel.deleteProduct((uiState.content as DetailContent.Detail).detail.imageUrl)
+                viewModel.deleteProduct(
+                    (uiState.content as DetailContent.Detail).detail.imageUrl
+                )
                 viewModel.onShowDialogChanged(false)
             },
-            onDismiss = { viewModel.onShowDialogChanged(false) }
+            onDismiss = {
+                viewModel.onShowDialogChanged(false)
+            }
         )
     }
 }
@@ -113,51 +118,101 @@ fun DetailScreenContent(
     modifier: Modifier = Modifier
 ) {
     when (val content = uiState.content) {
+
         is DetailContent.Detail -> {
-            Column(
+
+            LazyColumn(
                 modifier = modifier,
-                verticalArrangement = Arrangement.spacedBy(15.dp)
+                verticalArrangement = Arrangement.spacedBy(15.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                InventoryAsyncImage(
-                    modifier = Modifier
-                        .size(280.dp)
-                        .clip(shape = MaterialTheme.shapes.medium)
-                        .align(Alignment.CenterHorizontally),
-                    data = content.detail.imageUrl,
-                    contentScale = ContentScale.Crop
-                )
 
-                InventoryHorizontalDivider()
-                Text(text = "Nombre: ${content.detail.name}")
-                InventoryHorizontalDivider()
-                Text("Categoria: ${content.detail.category}")
-                InventoryHorizontalDivider()
-                Text("Descripción: ${content.detail.description}")
-                InventoryHorizontalDivider()
-                Text("Precio: ${content.detail.amount}")
-                InventoryHorizontalDivider()
-                Text("Existencia: ${content.detail.stock}")
-                InventoryHorizontalDivider()
-                Text("Existencia minima: ${content.detail.minimumStock}")
-                InventoryHorizontalDivider()
+                // Imagen del producto
+                item {
+                    InventoryAsyncImage(
+                        modifier = Modifier
+                            .size(280.dp)
+                            .clip(MaterialTheme.shapes.medium),
+                        data = content.detail.imageUrl,
+                        contentScale = ContentScale.Crop
+                    )
+                }
 
-                Spacer(Modifier.height(10.dp))
-                ButtonContent(
-                    modifier = Modifier.fillMaxWidth(),
-                    onEditClicked = { onEditClicked(content.detail.documentId) },
-                    onDeleteClicked = onDeleteClicked
-                )
+                // Informacion del producto
+                item {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(15.dp)
+                    ) {
+
+                        InventoryHorizontalDivider()
+
+                        Text(
+                            text = "Nombre: ${content.detail.name}"
+                        )
+
+                        InventoryHorizontalDivider()
+
+                        Text(
+                            text = "Categoria: ${content.detail.category}"
+                        )
+
+                        InventoryHorizontalDivider()
+
+                        Text(
+                            text = "Descripción: ${content.detail.description}"
+                        )
+
+                        InventoryHorizontalDivider()
+
+                        Text(
+                            text = "Precio: ${content.detail.amount}"
+                        )
+
+                        InventoryHorizontalDivider()
+
+                        Text(
+                            text = "Existencia: ${content.detail.stock}"
+                        )
+
+                        InventoryHorizontalDivider()
+
+                        Text(
+                            text = "Existencia minima: ${content.detail.minimumStock}"
+                        )
+
+                        InventoryHorizontalDivider()
+                    }
+                }
+
+                // Botones de acciones
+                item {
+                    Spacer(Modifier.height(10.dp))
+
+                    ButtonContent(
+                        modifier = Modifier.fillMaxWidth(),
+                        onEditClicked = {
+                            onEditClicked(content.detail.documentId)
+                        },
+                        onDeleteClicked = onDeleteClicked
+                    )
+                }
             }
         }
 
-        is DetailContent.Error -> Log.d("DetailScreen-LOG", "Error: ${content.msg}")
+        is DetailContent.Error -> {
+            Log.d(
+                "DetailScreen-LOG",
+                "Error: ${content.msg}"
+            )
+        }
+
         else -> Unit
     }
 }
 
 @Composable
-fun InventoryHorizontalDivider(
-) {
+fun InventoryHorizontalDivider() {
     HorizontalDivider(
         thickness = 1.dp,
         color = MaterialTheme.colorScheme.onSurface
@@ -174,6 +229,7 @@ fun ButtonContent(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+
         InventoryButton(
             modifier = Modifier.weight(1f),
             value = "Editar",
@@ -189,6 +245,5 @@ fun ButtonContent(
             imageVector = Icons.Default.Delete,
             colors = IconButtonDefaults.iconButtonColors(Color.Red)
         )
-
     }
 }
