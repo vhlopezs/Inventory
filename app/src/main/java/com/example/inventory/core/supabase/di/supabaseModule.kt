@@ -1,6 +1,8 @@
 package com.example.inventory.core.supabase.di
 
+import com.example.inventory.core.supabase.remote.SupabaseAuthDataSource
 import com.example.inventory.core.supabase.remote.SupabaseRemoteDataSource
+import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.realtime.Realtime
@@ -17,8 +19,10 @@ val supabaseModule = module {
             install(Storage)
             install(Postgrest)
             install(Realtime)
+            install(Auth)
         }
     }
 
     singleOf(::SupabaseRemoteDataSource)
+    singleOf(::SupabaseAuthDataSource)
 }

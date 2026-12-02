@@ -1,12 +1,14 @@
 package com.example.inventory
 
 import android.app.Application
+import com.example.inventory.account.di.logoutModule
 import com.example.inventory.core.firebase.di.firebaseModule
 import com.example.inventory.core.supabase.di.supabaseModule
 import com.example.inventory.create.di.createModule
 import com.example.inventory.detail.di.detailModule
 import com.example.inventory.edit.di.editModule
 import com.example.inventory.home.di.homeModule
+import com.example.inventory.login.di.loginModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.component.KoinComponent
@@ -25,7 +27,9 @@ class InventoryApp : Application(), KoinComponent {
                 createModule,
                 homeModule,
                 detailModule,
-                editModule
+                editModule,
+                loginModule,
+                logoutModule
             )
         }
     }

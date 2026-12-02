@@ -11,6 +11,15 @@ sealed interface NavRoutes : NavKey {
     data object Create : NavRoutes
 
     @Serializable
+    data object Login : NavRoutes
+
+    @Serializable
+    data object Splash : NavRoutes
+
+    @Serializable
+    data object Account : NavRoutes
+
+    @Serializable
     data class Detail(val productId: Int) : NavRoutes
 
     @Serializable
