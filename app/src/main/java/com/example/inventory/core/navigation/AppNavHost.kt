@@ -19,6 +19,7 @@ import com.example.inventory.edit.ui.EditScreen
 import com.example.inventory.home.ui.HomeScreen
 import com.example.inventory.login.domain.usecase.ObserveAuthStateUseCase
 import com.example.inventory.login.ui.LoginScreen
+import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
 
 @Composable
@@ -29,20 +30,25 @@ fun AppNavHost(
     val backStack = rememberNavBackStack(NavRoutes.Splash)
 
     LaunchedEffect(isUserLoggedIn) {
-        val current = backStack.lastOrNull()
         when (isUserLoggedIn) {
             true -> {
+                val current = backStack.lastOrNull()
                 if (current == NavRoutes.Splash || current == NavRoutes.Login) {
                     backStack.clear()
                     backStack.add(NavRoutes.Home)
                 }
             }
+
             false -> {
-                if (current != NavRoutes.Login) {
+                if (backStack.lastOrNull() != NavRoutes.Splash) {
+                    delay(500)
+                }
+                if (backStack.lastOrNull() != NavRoutes.Login) {
                     backStack.clear()
                     backStack.add(NavRoutes.Login)
                 }
             }
+
             null -> Unit
         }
     }

@@ -121,6 +121,8 @@ class EditViewModel(
     }
 
     fun onSaveChanges() {
+        if (_uiState.value.isLoading) return
+
         _uiState.update {
             it.copy(
                 nameError = requiredFieldError(it.name),
@@ -151,9 +153,7 @@ class EditViewModel(
 
         if (hasErros || hasImageError) return
 
-
         saveChanges()
-
     }
 
     private fun requiredFieldError(value: String): String? =

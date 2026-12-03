@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.filled.Camera
 import androidx.compose.material.icons.filled.ImageSearch
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,6 +38,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,7 +66,7 @@ fun CreateScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
+    var pendingCameraUri by rememberSaveable { mutableStateOf<Uri?>(null) }
 
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -164,17 +167,13 @@ fun CreateScreen(
                 supportingMinimumStockText = uiState.minimumStockError,
 
                 imageUri = uiState.localUri,
+                isLoading = uiState.isLoading,
                 onSaveClicked = viewModel::onSaveProduct,
 
                 onCameraClicked = {
                     val uri = context.createImageCaptureUri()
                     pendingCameraUri = uri
                     cameraLauncher.launch(uri)
-
-                    Log.d(
-                        "CreateScreen-LOG",
-                        "Image URI: ${uiState.localUri}"
-                    )
                 },
 
                 onGalleryClicked = {
@@ -226,6 +225,7 @@ fun CreateScreenContent(
     onMinimumStockChanged: (String) -> Unit,
 
     imageUri: Uri,
+    isLoading: Boolean,
     onCameraClicked: () -> Unit,
     onGalleryClicked: () -> Unit,
     onSaveClicked: () -> Unit,
@@ -239,7 +239,6 @@ fun CreateScreenContent(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        // Campos del formulario
         item {
             Column(
                 modifier = Modifier.fillMaxWidth()
@@ -309,7 +308,6 @@ fun CreateScreenContent(
             }
         }
 
-        // Selector de imagen
         item {
             ImageContentSelector(
                 onCameraClicked = onCameraClicked,
@@ -319,10 +317,9 @@ fun CreateScreenContent(
             )
         }
 
-        // Boton guardar
         item {
             Button(
-                onClick = onSaveClicked,
+                onClick = { if (!isLoading) onSaveClicked() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(60.dp),
@@ -330,11 +327,19 @@ fun CreateScreenContent(
                     MaterialTheme.colorScheme.primary
                 )
             ) {
-                Text(
-                    text = "GUARDAR",
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.surfaceVariant
-                )
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(28.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        strokeWidth = 3.dp
+                    )
+                } else {
+                    Text(
+                        text = "GUARDAR",
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                }
             }
         }
     }

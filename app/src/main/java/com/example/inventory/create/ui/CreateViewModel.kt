@@ -77,6 +77,8 @@ class CreateViewModel(
     }
 
     fun onSaveProduct() {
+        if (_uiState.value.isLoading) return
+
         _uiState.update {
             it.copy(
                 nameError = requiredFieldError(it.name),

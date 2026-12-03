@@ -5,13 +5,20 @@ import com.example.inventory.login.domain.model.AuthSession
 import com.example.inventory.login.domain.repository.AuthRepository
 import io.github.jan.supabase.auth.status.SessionStatus
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.mapNotNull
 
 class AuthRepositoryImpl(private val authDataSource: SupabaseAuthDataSource) : AuthRepository {
 
-    override val isUserLoggedIn: Flow<Boolean> = authDataSource.sesionStatus.map { status ->
-        status is SessionStatus.Authenticated
-    }
+    override val isUserLoggedIn: Flow<Boolean> = authDataSource.sesionStatus
+        .mapNotNull { status ->
+            when (status) {
+                is SessionStatus.Authenticated -> true
+                is SessionStatus.NotAuthenticated -> false
+                else -> null
+            }
+        }
+        .distinctUntilChanged()
 
     override suspend fun login(
         email: String,

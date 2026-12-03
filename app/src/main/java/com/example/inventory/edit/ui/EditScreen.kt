@@ -176,6 +176,7 @@ fun EditScreen(
 
                 imageUri = uiState.localUri,
                 remoteImage = uiState.remoteImgUrl,
+                isLoading = uiState.isLoading,
 
                 onEditClicked = viewModel::onSaveChanges,
 
@@ -235,6 +236,7 @@ fun EditScreenContent(
 
     imageUri: Uri?,
     remoteImage: String,
+    isLoading: Boolean,
 
     onCameraClicked: () -> Unit,
     onGalleryClicked: () -> Unit,
@@ -325,6 +327,7 @@ fun EditScreenContent(
                 value = "Editar",
                 onClick = onEditClicked,
                 imageVector = Icons.Default.Edit,
+                isLoading = isLoading,
                 modifier = Modifier.fillMaxWidth(),
                 colors = IconButtonDefaults.iconButtonColors(
                     MaterialTheme.colorScheme.primary

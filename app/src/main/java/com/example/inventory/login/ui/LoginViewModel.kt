@@ -14,7 +14,8 @@ data class LoginUiState(
     val password: String = "",
     val isLoading: Boolean = false,
     val isSingUpMode: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val infoMessage: String? = null
 )
 
 class LoginViewModel(
@@ -36,7 +37,8 @@ class LoginViewModel(
         _uiState.update {
             it.copy(
                 isSingUpMode = !it.isSingUpMode,
-                errorMessage = null
+                errorMessage = null,
+                infoMessage = null
             )
         }
     }
@@ -46,9 +48,13 @@ class LoginViewModel(
         if (state.isLoading) return
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update {
+                it.copy(isLoading = true, errorMessage = null, infoMessage = null)
+            }
 
-            val result = if (state.isSingUpMode) {
+            val isSingUp = state.isSingUpMode
+
+            val result = if (isSingUp) {
                 singUpUseCase(state.email, state.password)
             } else {
                 loginUseCase(state.email, state.password)
@@ -56,7 +62,18 @@ class LoginViewModel(
 
             result
                 .onSuccess {
-                    _uiState.update { it.copy(isLoading = false) }
+                    _uiState.update {
+                        if (isSingUp) {
+                            it.copy(
+                                isLoading = false,
+                                isSingUpMode = false,
+                                password = "",
+                                infoMessage = "Cuenta creada. Confirma tu correo y luego inicia sesión."
+                            )
+                        } else {
+                            it.copy(isLoading = false)
+                        }
+                    }
                 }
                 .onFailure { e ->
                     _uiState.update {
